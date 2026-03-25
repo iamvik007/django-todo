@@ -1,0 +1,48 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>My Todos ✅</h1>
+
+<div class="card">
+    <form method="POST" action="{% url 'add_todo' %}" style="display:flex; gap:10px;">
+        {% csrf_token %}
+        <input
+            type="text"
+            name="title"
+            placeholder="What needs to be done?"
+            required
+            style="flex:1; padding:10px 14px; border:1.5px solid #e5e7eb;
+                   border-radius:8px; font-size:1rem; outline:none;"
+        >
+        <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+</div>
+
+{% if todos %}
+    {% for todo in todos %}
+    <div class="card" style="display:flex; align-items:center; justify-content:space-between;
+                              padding:16px 20px; {% if todo.completed %}opacity:0.5;{% endif %}">
+
+        <span style="font-size:1rem; {% if todo.completed %}text-decoration:line-through;{% endif %}">
+            {% if todo.completed %}✅{% else %}⬜{% endif %}
+            {{ todo.title }}
+        </span>
+
+        <div style="display:flex; gap:8px;">
+            {% if not todo.completed %}
+            <a href="{% url 'complete_todo' todo.pk %}" class="btn btn-success">Done</a>
+            {% endif %}
+            <form method="POST" action="{% url 'delete_todo' todo.pk %}" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card" style="text-align:center; color:#9ca3af; padding:40px;">
+        No todos yet. Add one above! 👆
+    </div>
+{% endif %}
+{% endblock %}
